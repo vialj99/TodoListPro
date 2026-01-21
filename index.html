@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List Pro - Gestionnaire de Projets</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- VUE 1 : DASHBOARD                                           -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div id="dashboard-view" class="view active">
+            <header class="header">
+                <h1 class="header-title">📊 Mes Projets</h1>
+                <button class="btn btn-primary" id="btn-new-project" aria-label="Créer un nouveau projet">
+                    <span class="btn-icon">+</span>
+                    Nouveau Projet
+                </button>
+            </header>
+
+            <!-- Grille des projets -->
+            <main class="projects-grid" id="projects-grid" role="main" aria-label="Liste des projets">
+                <!-- Les cartes de projets seront générées par JavaScript -->
+            </main>
+
+            <!-- Statistiques globales -->
+            <section class="global-stats" aria-label="Statistiques globales">
+                <div class="stat-card">
+                    <span class="stat-value" id="global-total">0</span>
+                    <span class="stat-label">Total tâches</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="global-completed">0</span>
+                    <span class="stat-label">Terminées</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="global-remaining">0</span>
+                    <span class="stat-label">Restantes</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="global-percentage">0%</span>
+                    <span class="stat-label">Progression</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- VUE 2 : PROJET (Liste des tâches)                          -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div id="project-view" class="view">
+            <header class="header project-header">
+                <button class="btn btn-back" id="btn-back" aria-label="Retour au dashboard">
+                    ← Retour
+                </button>
+                <div class="project-info">
+                    <span class="project-icon" id="project-icon">🏠</span>
+                    <h1 class="project-name" id="project-name">Projet</h1>
+                </div>
+                <div class="project-stats-inline">
+                    <span id="project-stats-text">0 tâches • 0 terminées</span>
+                    <span class="project-percentage" id="project-percentage">0%</span>
+                </div>
+            </header>
+
+            <!-- Barre de progression du projet -->
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="project-progress-bar"></div>
+            </div>
+
+            <!-- Bouton Nouvelle tâche (remplace l'input simple) -->
+            <div class="new-task-container">
+                <button class="btn btn-primary btn-new-task" id="btn-open-add-task" aria-label="Ajouter une nouvelle tâche">
+                    <span class="btn-icon">+</span>
+                    Nouvelle tâche
+                </button>
+            </div>
+
+            <!-- Barre de recherche -->
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="search-input"
+                        placeholder="Rechercher une tâche..."
+                        aria-label="Rechercher une tâche"
+                    >
+                    <button class="search-clear" id="search-clear" aria-label="Effacer la recherche" style="display: none;">×</button>
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="filters" role="tablist" aria-label="Filtrer les tâches">
+                <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
+                    Toutes
+                </button>
+                <button class="filter-btn" data-filter="active" role="tab" aria-selected="false">
+                    Actives
+                </button>
+                <button class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
+                    Terminées
+                </button>
+            </div>
+
+            <!-- Liste des tâches -->
+            <ul class="tasks-list" id="tasks-list" role="list" aria-label="Liste des tâches">
+                <!-- Les tâches seront générées par JavaScript -->
+            </ul>
+
+            <!-- Message si liste vide -->
+            <div class="empty-state" id="empty-state">
+                <span class="empty-icon">📝</span>
+                <p>Aucune tâche pour le moment</p>
+                <p class="empty-hint">Ajoutez votre première tâche ci-dessus</p>
+            </div>
+
+            <!-- Footer du projet -->
+            <footer class="project-footer">
+                <div class="footer-stats">
+                    <span id="footer-stats">0 tâche(s) restante(s)</span>
+                </div>
+                <button class="btn btn-clear" id="btn-clear-completed" aria-label="Effacer les tâches terminées">
+                    Effacer terminées
+                </button>
+            </footer>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MODAL : Création de projet                                  -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal">
+                <button class="modal-close" id="modal-close-project" aria-label="Fermer">×</button>
+                <h2 class="modal-title" id="modal-title">Nouveau Projet</h2>
+
+                <div class="form-group">
+                    <label for="project-name-input">Nom du projet</label>
+                    <input
+                        type="text"
+                        id="project-name-input"
+                        class="form-input"
+                        placeholder="Ex: Vacances, Travail..."
+                        maxlength="50"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Choisir un emoji</label>
+                    <div class="emoji-picker" role="radiogroup" aria-label="Sélectionner un emoji">
+                        <button type="button" class="emoji-btn selected" data-emoji="🏠" aria-checked="true">🏠</button>
+                        <button type="button" class="emoji-btn" data-emoji="💼" aria-checked="false">💼</button>
+                        <button type="button" class="emoji-btn" data-emoji="🏃" aria-checked="false">🏃</button>
+                        <button type="button" class="emoji-btn" data-emoji="🛒" aria-checked="false">🛒</button>
+                        <button type="button" class="emoji-btn" data-emoji="📚" aria-checked="false">📚</button>
+                        <button type="button" class="emoji-btn" data-emoji="✈️" aria-checked="false">✈️</button>
+                        <button type="button" class="emoji-btn" data-emoji="🎯" aria-checked="false">🎯</button>
+                        <button type="button" class="emoji-btn" data-emoji="💡" aria-checked="false">💡</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Choisir une couleur</label>
+                    <div class="color-picker" role="radiogroup" aria-label="Sélectionner une couleur">
+                        <button type="button" class="color-btn selected" data-color="#3b82f6" style="background-color: #3b82f6" aria-label="Bleu" aria-checked="true"></button>
+                        <button type="button" class="color-btn" data-color="#8b5cf6" style="background-color: #8b5cf6" aria-label="Violet" aria-checked="false"></button>
+                        <button type="button" class="color-btn" data-color="#10b981" style="background-color: #10b981" aria-label="Vert" aria-checked="false"></button>
+                        <button type="button" class="color-btn" data-color="#f59e0b" style="background-color: #f59e0b" aria-label="Orange" aria-checked="false"></button>
+                        <button type="button" class="color-btn" data-color="#ec4899" style="background-color: #ec4899" aria-label="Rose" aria-checked="false"></button>
+                        <button type="button" class="color-btn" data-color="#06b6d4" style="background-color: #06b6d4" aria-label="Cyan" aria-checked="false"></button>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="btn-cancel-modal">Annuler</button>
+                    <button class="btn btn-primary" id="btn-create-project">Créer le projet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MODAL : Confirmation de suppression projet                  -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay" id="delete-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+            <div class="modal modal-delete">
+                <button class="modal-close" id="modal-close-delete" aria-label="Fermer">×</button>
+                <h2 class="modal-title" id="delete-modal-title">⚠️ Supprimer le projet ?</h2>
+                <p class="modal-message" id="delete-modal-message">
+                    Cette action est irréversible. Toutes les tâches du projet seront supprimées.
+                </p>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="btn-cancel-delete">Annuler</button>
+                    <button class="btn btn-danger" id="btn-confirm-delete">Supprimer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MODAL : Ajout / Édition de tâche                           -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay" id="task-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+            <div class="modal modal-task">
+                <button class="modal-close" id="modal-close-task" aria-label="Fermer">×</button>
+                <h2 class="modal-title" id="task-modal-title">Nouvelle tâche</h2>
+
+                <div class="form-group">
+                    <label for="task-title-input">Titre de la tâche *</label>
+                    <input
+                        type="text"
+                        id="task-title-input"
+                        class="form-input"
+                        placeholder="Qu'avez-vous à faire ?"
+                        maxlength="200"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="task-description-input">Description (optionnelle)</label>
+                    <textarea
+                        id="task-description-input"
+                        class="form-textarea"
+                        placeholder="Ajoutez des détails supplémentaires..."
+                        rows="4"
+                        maxlength="1000"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-image-url">Image URL (optionnelle)</label>
+                    <input
+                        type="url"
+                        id="task-image-url"
+                        class="form-input"
+                        placeholder="https://example.com/image.jpg"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Ou uploader une image</label>
+                    <div class="upload-container">
+                        <input
+                            type="file"
+                            id="task-image-file"
+                            class="file-input-hidden"
+                            accept="image/png,image/jpeg,image/jpg,image/gif"
+                        >
+                        <button type="button" class="btn btn-upload" id="btn-upload-image">
+                            📎 Choisir une image
+                        </button>
+                        <span class="upload-info">PNG, JPG, GIF (max 2MB)</span>
+                    </div>
+                </div>
+
+                <!-- Prévisualisation image -->
+                <div class="image-preview-container" id="image-preview-container" style="display: none;">
+                    <label>Aperçu de l'image</label>
+                    <div class="image-preview-wrapper">
+                        <img id="image-preview" class="image-preview" src="" alt="Aperçu">
+                        <button type="button" class="btn-remove-image" id="btn-remove-image" aria-label="Supprimer l'image">×</button>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="btn-cancel-task">Annuler</button>
+                    <button class="btn btn-primary" id="btn-save-task">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MODAL : Détails de tâche                                    -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay" id="detail-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+            <div class="modal modal-detail">
+                <button class="modal-close" id="modal-close-detail" aria-label="Fermer">×</button>
+
+                <!-- En-tête avec checkbox et titre -->
+                <div class="detail-header">
+                    <div
+                        class="detail-checkbox"
+                        id="detail-checkbox"
+                        role="checkbox"
+                        tabindex="0"
+                        aria-label="Marquer comme terminée"
+                    ></div>
+                    <h2 class="detail-title" id="detail-modal-title">Titre de la tâche</h2>
+                </div>
+
+                <!-- Statut -->
+                <div class="detail-status" id="detail-status">
+                    <span class="status-badge active">Active</span>
+                </div>
+
+                <!-- Description -->
+                <div class="detail-section" id="detail-description-section" style="display: none;">
+                    <h3 class="detail-section-title">📝 Description</h3>
+                    <p class="detail-description" id="detail-description"></p>
+                </div>
+
+                <!-- Image -->
+                <div class="detail-section" id="detail-image-section" style="display: none;">
+                    <h3 class="detail-section-title">🖼️ Image</h3>
+                    <div class="detail-image-wrapper">
+                        <img id="detail-image" class="detail-image" src="" alt="Image de la tâche">
+                    </div>
+                </div>
+
+                <!-- Date de création -->
+                <div class="detail-meta">
+                    <span class="detail-date" id="detail-date">Créée le ...</span>
+                </div>
+
+                <div class="modal-actions modal-actions-detail">
+                    <button class="btn btn-secondary" id="btn-edit-task">✏️ Modifier</button>
+                    <button class="btn btn-danger" id="btn-delete-task-detail">🗑️ Supprimer</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
